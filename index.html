@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#101525" />
+  <title>Arena de Clasificación</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="arena">
+    <div class="stars" aria-hidden="true"></div>
+    <!-- Introducción a la clasificación del torneo -->
+    <header class="heading">
+      <p class="eyebrow">¿Cual sera la mejor Patrulla?</p>
+      <h1>Clasificación de equipos</h1>
+      <p id="status" role="status">Preparando la clasificación…</p>
+    </header>
+
+    <!-- Podio de equipos -->
+    <section class="stage" aria-label="Podio de equipos">
+      <div class="halo" aria-hidden="true"></div>
+      <div id="podium" class="podium"></div>
+      <div class="floor" aria-hidden="true"></div>
+    </section>
+    <!-- Controles de la presentación -->
+    <section class="controls" aria-label="Controles de la presentación">
+      <p id="event" class="event" aria-live="polite">Todos los equipos comienzan con 0 puntos</p>
+      <div class="buttons">
+        <button id="replay" type="button">↻ Repetir animación</button>
+        <button id="skip" type="button" class="secondary">Saltar al resultado</button>
+        <button id="refresh" type="button" class="secondary">Actualizar datos</button>
+      </div>
+      <p class="hint">Los movimientos se reproducen por orden. Los datos publicados pueden tardar unos minutos en actualizarse.</p>
+    </section>
+  </main>
+</body>
+</html>
