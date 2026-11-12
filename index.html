@@ -2,29 +2,37 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#101525" />
-  <title>Arena de Clasificación</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1a26" />
+  <title>Clasificación de patrullas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Patua+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script src="script.js" defer></script>
 </head>
 <body>
   <main class="arena">
-    <div class="stars" aria-hidden="true"></div>
-    <!-- Introducción a la clasificación del torneo -->
+    <!--Cielo nocturno y bosque de fondo-->
+    <div class="sky" aria-hidden="true"></div>
+
+    <!--Introducción a la clasificación del torneo-->
     <header class="heading">
-      <p class="eyebrow">¿Cual sera la mejor Patrulla?</p>
+      <p class="eyebrow">¿Cuál será la mejor patrulla?</p>
       <h1>Clasificación de equipos</h1>
       <p id="status" role="status">Preparando la clasificación…</p>
     </header>
 
-    <!-- Podio de equipos -->
+    <!--Podio de equipos: cada torre es un tótem de madera con su banderín-->
     <section class="stage" aria-label="Podio de equipos">
-      <div class="halo" aria-hidden="true"></div>
+      <div class="forest forest--far" aria-hidden="true"></div>
+      <div class="forest forest--near" aria-hidden="true"></div>
+      <div class="campfire" aria-hidden="true"></div>
       <div id="podium" class="podium"></div>
-      <div class="floor" aria-hidden="true"></div>
+      <div class="ground" aria-hidden="true"></div>
     </section>
-    <!-- Controles de la presentación -->
+
+    <!--Controles de la presentación-->
     <section class="controls" aria-label="Controles de la presentación">
       <p id="event" class="event" aria-live="polite">Todos los equipos comienzan con 0 puntos</p>
       <div class="buttons">
@@ -33,7 +41,7 @@
         <button id="refresh" type="button" class="secondary">Actualizar datos</button>
       </div>
       <p class="hint">Los movimientos se reproducen por orden. Los datos publicados pueden tardar unos minutos en actualizarse.
-        <br>No me seais impacientes que os conozco.
+        <br />No me seáis impacientes, que os conozco.
       </p>
     </section>
   </main>
