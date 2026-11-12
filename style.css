@@ -1,205 +1,275 @@
+/* =========================================================
+   Clasificación de patrullas · Noche de campamento
+   Cada torre es un tótem de madera con el banderín de su puesto.
+   ========================================================= */
 :root {
   color-scheme: dark;
-  font-family:
-    Trebuchet MS,
-    Segoe UI,
-    Arial,
-    sans-serif;
-  background: #0b1020;
-  color: #f9f2dd;
+
+  /* Paleta de colores*/
+  --night: #0c1a26;      /* cielo */
+  --dusk: #163a3a;       /* horizonte */
+  --pine-far: #17382f;   /* pinos lejanos */
+  --pine-near: #0d241d;  /* pinos cercanos */
+  --ember: #ffb04a;      /* hoguera, acento */
+  --parchment: #f3e4c0;  /* cartel de puntos */
+  --ink: #3a2312;        /* texto sobre pergamino */
+  --text: #f7ecd6;
+  --muted: #b5c4bb;
+
+  /* Banderines por puesto */
+  --flag-1: #f2b632;
+  --flag-2: #cfd8df;
+  --flag-3: #cf8448;
+  --flag-4: #c0473c;
+
+  --font-display: "Patua One", "Rockwell", "Georgia", serif;
+  --font-body: "Nunito", "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+
+  font-family: var(--font-body);
+  background: var(--night);
+  color: var(--text);
 }
-* {
-  box-sizing: border-box;
-}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(
-    ellipse at 50% 32%,
-    #283b59 0%,
-    #111a30 40%,
-    #090d19 90%
-  );
+  min-height: 100svh;
+  background: var(--night);
 }
+
+/*Escena*/
 .arena {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
-  padding: 30px 12px 26px;
+  display: flex;
+  flex-direction: column;
+  padding:
+    calc(24px + env(safe-area-inset-top, 0px))
+    12px
+    calc(22px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 92%, #ff9a3a2e, transparent 70%),
+    linear-gradient(180deg, var(--night) 0%, #0f2430 40%, var(--dusk) 62%, #1d1710 72%, #160f09 100%);
 }
-.stars {
+
+.sky {
   position: absolute;
-  inset: 0;
+  inset: 0 0 35% 0;
   pointer-events: none;
-  opacity: 0.45;
+  opacity: 0.7;
   background-image:
-    radial-gradient(#fff8ce 1px, transparent 1px),
-    radial-gradient(#b1ccff 1px, transparent 1px);
-  background-size:
-    83px 87px,
-    127px 141px;
-  background-position:
-    12px 23px,
-    44px 63px;
+    radial-gradient(1.4px 1.4px at 20% 30%, #fff7dc, transparent),
+    radial-gradient(1px 1px at 70% 18%, #dfe9ff, transparent),
+    radial-gradient(1.2px 1.2px at 40% 70%, #fff, transparent),
+    radial-gradient(1px 1px at 85% 55%, #fff3c9, transparent);
+  background-size: 140px 120px, 190px 160px, 230px 210px, 110px 130px;
 }
+
+/*Siluetas de pinos en dos capas para dar profundidad*/
+.forest {
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-position: bottom left;
+}
+.forest--far {
+  bottom: 9%;
+  height: 46%;
+  background-size: 150px 100%;
+  opacity: 0.9;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' preserveAspectRatio='none'%3E%3Cg fill='%2317382f'%3E%3Cpolygon points='30,8 44,40 38,40 53,67 45,67 61,100 -1,100 15,67 7,67 22,40 16,40'/%3E%3Cpolygon points='88,32 99,56 94,56 105,77 99,77 112,100 64,100 77,77 71,77 82,56 77,56'/%3E%3C/g%3E%3C/svg%3E");
+}
+.forest--near {
+  bottom: 9%;
+  height: 26%;
+  background-size: 110px 100%;
+  background-position: bottom left 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' preserveAspectRatio='none'%3E%3Cg fill='%230d241d'%3E%3Cpolygon points='30,8 44,40 38,40 53,67 45,67 61,100 -1,100 15,67 7,67 22,40 16,40'/%3E%3Cpolygon points='88,32 99,56 94,56 105,77 99,77 112,100 64,100 77,77 71,77 82,56 77,56'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/*Cabecera*/
 .heading {
   position: relative;
-  text-align: center;
   z-index: 2;
+  text-align: center;
 }
 .eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.4em;
-  color: #f4c56b;
-  margin: 0 0 8px;
+  margin: 0 0 4px;
+  font-weight: 800;
+  font-size: clamp(14px, 2vw, 17px);
+  color: var(--ember);
 }
 .heading h1 {
-  font-family: Georgia, serif;
-  font-size: clamp(28px, 5vw, 54px);
-  text-shadow: 0 3px 22px #e6a33c66;
   margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(30px, 6vw, 62px);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--parchment);
+  text-shadow: 0 2px 0 #00000080, 0 0 28px #ffb04a40;
 }
 .heading #status {
-  color: #c3cce0;
-  min-height: 22px;
+  margin: 8px auto 0;
+  max-width: 60ch;
+  min-height: 1.4em;
   font-size: 14px;
+  color: var(--muted);
 }
+
+/*Escenario*/
 .stage {
   position: relative;
-  max-width: 1040px;
-  height: clamp(370px, 53vw, 590px);
-  margin: 10px auto 0;
+  z-index: 1;
+  width: 100%;
+  max-width: 1000px;
+  height: clamp(400px, 52vw, 580px);
+  margin: 6px auto 0;
 }
-.halo {
+
+.campfire {
   position: absolute;
   left: 50%;
-  bottom: 12%;
-  width: 50%;
-  height: 86%;
-  transform: translateX(-50%);
-  background: conic-gradient(
-    from 0deg at 50% 100%,
-    transparent 0deg,
-    #ffc96430 13deg,
-    transparent 25deg,
-    #ffc96424 40deg,
-    transparent 54deg,
-    #ffc96430 68deg,
-    transparent 83deg
-  );
-  filter: blur(8px);
-  animation: glow 6s ease-in-out infinite alternate;
-}
-.floor {
-  position: absolute;
   bottom: 0;
-  left: -5%;
-  width: 110%;
-  height: 16%;
-  background:
-    radial-gradient(ellipse at 50% 0, #d6a45147, transparent 62%),
-    linear-gradient(#354056, #151c2d);
-  border-top: 5px solid #78684f;
-  border-radius: 50% 50% 0 0/24% 24% 0 0;
-  box-shadow: 0 -12px 36px #f4bb6430;
+  width: 80%;
+  height: 55%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 60% at 50% 100%, #ff9b3a55, #ff9b3a14 55%, transparent 75%);
+  animation: flicker 3.2s ease-in-out infinite alternate;
+  pointer-events: none;
 }
+
+.ground {
+  position: absolute;
+  left: -20vw;
+  right: -20vw;
+  bottom: 0;
+  height: 9%;
+  background:
+    radial-gradient(ellipse 40% 120% at 50% 0%, #ffb04a33, transparent 70%),
+    linear-gradient(180deg, #3d2b1b 0%, #24180f 60%, #170f09 100%);
+  border-top: 3px solid #5c4128;
+}
+
 .podium {
   position: absolute;
-  inset: 0 2% 8%;
+  inset: clamp(64px, 9vw, 84px) 2% 9%;
   z-index: 1;
 }
+
+/*Tótem*/
 .team {
+  --tower-w: 19%;
   position: absolute;
   bottom: 0;
-  width: 19%;
+  width: var(--tower-w);
   height: var(--tower-height);
   left: var(--slot-left);
   transition:
     left 1.25s cubic-bezier(0.2, 0.7, 0.18, 1),
-    height 1.25s cubic-bezier(0.2, 0.7, 0.18, 1),
-    filter 0.7s;
-  filter: drop-shadow(0 15px 13px #0008);
+    height 1.25s cubic-bezier(0.2, 0.7, 0.18, 1);
   will-change: left, height;
 }
+
 .tower {
-  height: 100%;
   position: relative;
+  height: 100%;
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: clamp(9px, 2vw, 18px) 3px 8px;
+  gap: clamp(4px, 3cqh, 12px);
+  padding: clamp(20px, 8cqh, 28px) 6px 10px;
+  border-radius: 10px 10px 0 0;
+  /*vetas y juntas de los tablones*/
   background:
-    linear-gradient(105deg, #ffffff44, transparent 27%, #00000040 90%),
-    linear-gradient(180deg, var(--light), var(--dark));
-  border: 2px solid var(--edge);
-  border-bottom: 0;
-  border-radius: 13px 13px 2px 2px;
+    repeating-linear-gradient(180deg, transparent 0 46px, #00000040 46px 48px, #ffe2b414 48px 49px),
+    repeating-linear-gradient(90deg, transparent 0 9px, #00000012 9px 10px),
+    linear-gradient(90deg, #4a2914 0%, #8d5229 16%, #b07443 42%, #94592d 70%, #4f2c15 100%);
   box-shadow:
-    inset 5px 0 14px #ffffff20,
-    inset -7px 0 16px #0005;
+    inset 0 2px 0 #ffd9a43a,
+    0 14px 24px #0009;
 }
-.tower:before {
+
+/*Cuerda atada en lo alto del tótem*/
+.tower::before {
   content: "";
   position: absolute;
-  top: -12px;
-  left: -6.5%;
-  width: 110%;
-  height: 18px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--light), var(--dark));
-  border: 2px solid var(--edge);
-  box-shadow: 0 4px 8px #0006;
+  top: 8px;
+  left: -3px;
+  right: -3px;
+  height: 9px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(115deg, #e2c287 0 5px, #a77f45 5px 9px);
+  box-shadow: 0 2px 3px #0008;
 }
-.team[data-rank="1"] {
-  --light: #f5cf68;
-  --dark: #865015;
-  --edge: #ffea9b;
-  z-index: 4;
+
+/*Banderín con el puesto*/
+.rank {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  width: clamp(46px, 8vw, 86px);
+  height: clamp(52px, 7.5vw, 76px);
+  padding: 9px 0 0 9px;
+  border-left: 3px solid #e7d3a8;
+  isolation: isolate;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 2.8vw, 30px);
+  line-height: 1;
+  color: #2b1708;
+  transform-origin: left bottom;
 }
-.team[data-rank="2"] {
-  --light: #dce9f4;
-  --dark: #566d83;
-  --edge: #eff8ff;
-  z-index: 3;
+.rank::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 72%;
+  background: var(--flag);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  filter: drop-shadow(0 2px 2px #0007);
 }
-.team[data-rank="3"] {
-  --light: #e3a676;
-  --dark: #713d29;
-  --edge: #f7c89b;
-  z-index: 2;
-}
-.team[data-rank="4"] {
-  --light: #ee0000;
-  --dark: #560000;
-  --edge: #fb0000;
-  z-index: 1;
-}
+
+.team[data-rank="1"] { --flag: var(--flag-1); z-index: 4; }
+.team[data-rank="2"] { --flag: var(--flag-2); z-index: 3; }
+.team[data-rank="3"] { --flag: var(--flag-3); z-index: 2; }
+.team[data-rank="4"] { --flag: var(--flag-4); z-index: 1; }
+.team[data-rank="4"] .rank { color: #fff1e4; }
+
+/*El líder recibe la luz de la hoguera*/
 .team[data-rank="1"] .tower {
   box-shadow:
-    inset 5px 0 14px #ffffff55,
-    inset -7px 0 16px #0005,
-    0 0 36px #f9c76a75;
+    inset 0 2px 0 #ffd9a43a,
+    0 14px 24px #0009,
+    0 0 40px #ffb04a55;
 }
-.rank {
-  font:
-    700 clamp(25px, 5vw, 54px) Georgia,
-    serif;
-  color: #fff9dd;
-  text-shadow: 0 3px 3px #0008;
-}
+
+/*Disco tallado con el escudo de la patrulla*/
 .logo {
-  width: clamp(44px, 9vw, 102px);
-  height: clamp(44px, 9vw, 102px);
-  margin-top: clamp(7px, 2vw, 19px);
+  flex-shrink: 0;
+  width: clamp(34px, min(72cqw, 27cqh), 100px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  border: 3px solid #fff7d7;
-  background: #16223c;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 14px #0009;
   overflow: hidden;
+  background: var(--parchment);
+  border: clamp(3px, 0.5vw, 5px) solid #3a200e;
+  box-shadow:
+    0 0 0 2px #c48b55,
+    inset 0 3px 8px #0005,
+    0 6px 10px #0008;
 }
 .logo img {
   width: 100%;
@@ -207,43 +277,95 @@ body {
   object-fit: contain;
 }
 .logo .fallback {
-  font-size: clamp(25px, 5vw, 52px);
+  font-size: clamp(22px, 5vw, 54px);
 }
+
 .name {
-  margin-top: clamp(8px, 2vw, 19px);
-  font-weight: 900;
-  font-size: clamp(10px, 2vw, 21px);
+  font-family: var(--font-display);
+  font-size: clamp(11px, min(13cqw, 7.5cqh), 23px);
+  line-height: 1.1;
   text-align: center;
-  text-shadow: 0 2px 5px #000a;
+  color: #fff3dc;
+  text-shadow: 0 2px 0 #3a1f0c, 0 3px 6px #000a;
   overflow-wrap: anywhere;
 }
+
+/*Cartel de puntos clavado al tótem*/
+.score {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 78%;
+  padding: 4px 6px 5px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 8px 8px, #6b4626 2px, transparent 2.5px),
+    radial-gradient(circle at calc(100% - 8px) 8px, #6b4626 2px, transparent 2.5px),
+    linear-gradient(180deg, #f8ecce, #e4cf9f);
+  color: var(--ink);
+  box-shadow: 0 3px 0 #00000040, 0 6px 10px #0006;
+  transform: rotate(-2deg);
+}
+.team:nth-child(even) .score { transform: rotate(1.5deg); }
+
 .points {
-  margin-top: 6px;
-  font-weight: 900;
-  font-size: clamp(21px, 4.3vw, 46px);
-  line-height: 1.1;
-  text-shadow: 0 2px 5px #0009;
+  font-family: var(--font-display);
+  font-size: clamp(18px, min(26cqw, 14cqh), 48px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .pts-label {
-  font-size: clamp(8px, 1.3vw, 13px);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-weight: 800;
+  font-size: clamp(9px, 1.2vw, 13px);
+  letter-spacing: 0.04em;
+  color: #6b4626;
 }
-.team.changed .points {
-  animation: pop 0.6s ease;
+
+/*Globo +N / −N que sube al cambiar la puntuación*/
+.delta {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #1c120a;
+  border: 2px solid var(--ember);
+  color: #ffd27a;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 2.4vw, 24px);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  z-index: 5;
 }
+.delta.neg {
+  border-color: #ff7a6b;
+  color: #ffb2a8;
+}
+.team.changed .delta { animation: rise 1.9s ease-out forwards; }
+.team.changed .points { animation: pop 0.6s ease; }
+.team.changed .rank { animation: wave 0.9s ease; }
+
+/*Controles*/
 .controls {
   position: relative;
   z-index: 2;
-  max-width: 850px;
-  margin: 15px auto;
+  max-width: 820px;
+  margin: 18px auto 0;
   text-align: center;
 }
 .event {
-  font-size: clamp(17px, 2.5vw, 24px);
-  font-weight: 700;
-  color: #ffdd96;
-  min-height: 32px;
+  margin: 0 auto 14px;
+  max-width: 46ch;
+  min-height: 2.6em;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(16px, 2.3vw, 22px);
+  line-height: 1.3;
+  color: #ffd890;
 }
 .buttons {
   display: flex;
@@ -252,85 +374,131 @@ body {
   gap: 10px;
 }
 button {
-  border: 1px solid #ffde94;
-  background: linear-gradient(#f5cb75, #b78332);
-  color: #171b25;
-  border-radius: 12px;
-  padding: 12px 17px;
-  font-size: 14px;
-  font-weight: 800;
+  font: 800 15px/1 var(--font-body);
+  padding: 13px 18px;
+  border-radius: 10px;
+  border: 2px solid #ffcf85;
+  background: var(--ember);
+  color: #2a1607;
   cursor: pointer;
+  box-shadow: 0 3px 0 #9a5c1c;
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.2s;
 }
 button.secondary {
-  background: #202b43;
-  color: #f4e9d0;
-  border-color: #697895;
+  background: #142a26;
+  color: var(--parchment);
+  border-color: #4f6f63;
+  box-shadow: 0 3px 0 #08130f;
 }
-button:hover {
-  filter: brightness(1.13);
+button:hover:not(:disabled) { filter: brightness(1.1); }
+button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #00000080;
+}
+button:focus-visible {
+  outline: 3px solid #fff1c9;
+  outline-offset: 3px;
 }
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 .hint {
-  color: #a9b5c9;
-  font-size: 12px;
-  margin: 17px 0 0;
+  margin: 18px auto 0;
+  max-width: 60ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
 }
-@keyframes glow {
-  to {
-    opacity: 0.55;
-    transform: translateX(-50%) scale(1.08);
-  }
+
+/*Animaciones*/
+@keyframes flicker {
+  0%   { opacity: 0.75; transform: translateX(-50%) scale(1); }
+  40%  { opacity: 1; }
+  100% { opacity: 0.85; transform: translateX(-50%) scale(1.06); }
 }
 @keyframes pop {
-  50% {
-    transform: scale(1.25);
-    color: #fff;
-  }
+  50% { transform: scale(1.22); }
 }
+@keyframes wave {
+  30% { transform: skewY(-6deg); }
+  65% { transform: skewY(4deg); }
+}
+@keyframes rise {
+  0%   { opacity: 0; transform: translate(-50%, 14px) scale(0.8); }
+  15%  { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+  75%  { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -44px); }
+}
+
+/*Tablet*/
+@media (max-width: 900px) {
+  .stage { height: clamp(400px, 62vw, 520px); }
+}
+
+/*Móvil*/
 @media (max-width: 600px) {
-  .arena {
-    padding: 20px 5px;
-  }
+  .arena { padding-left: 6px; padding-right: 6px; }
+
   .stage {
-    height: 390px;
-    margin-top: 10px;
+    height: clamp(380px, 64svh, 470px);
+    margin-top: 2px;
   }
-  .podium {
-    inset: 0 1% 8%;
-  }
-  .team {
-    width: 23%;
-  }
+  .podium { inset: 62px 0 9%; }
+
+  .team { --tower-w: 22.5%; }
+
   .tower {
-    padding-top: 9px;
+    padding: 22px 3px 8px;
+    gap: 6px;
+    border-radius: 8px 8px 0 0;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 34px, #00000040 34px 36px, #ffe2b414 36px 37px),
+      linear-gradient(90deg, #4a2914 0%, #8d5229 16%, #b07443 42%, #94592d 70%, #4f2c15 100%);
   }
-  .logo {
-    border-width: 2px;
-  }
-  .heading h1 {
-    font-size: 30px;
-  }
-  .name {
-    font-size: clamp(10px, 2.7vw, 14px);
-  }
-  .points {
-    font-size: clamp(19px, 5vw, 28px);
-  }
+  .tower::before { top: 6px; height: 7px; }
+
   .rank {
-    font-size: 30px;
+    width: 44px;
+    height: 50px;
+    padding-left: 6px;
+    font-size: 17px;
+    border-left-width: 2px;
   }
+
+  .logo { border-width: 3px; }
+
+  .score { min-width: 86%; padding: 3px 3px 4px; }
+  .pts-label { font-size: 9px; }
+
+  .delta { font-size: 15px; padding: 2px 8px; }
+
+  .forest--far { background-size: 100px 100%; }
+  .forest--near { background-size: 74px 100%; }
+
+  .buttons { gap: 8px; }
   .buttons button {
-    font-size: 12px;
-    padding: 10px 11px;
+    flex: 1 1 calc(50% - 8px);
+    font-size: 14px;
+    padding: 13px 10px;
   }
+  .buttons #replay { flex-basis: 100%; }
 }
+
+/*Pantallas muy estrechas*/
+@media (max-width: 360px) {
+  .pts-label { display: none; }
+}
+
+/*Móvil en horizontal: menos alto */
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage { height: 82vh; }
+  .heading h1 { font-size: 28px; }
+  .heading #status { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *:before,
-  *:after {
+  *, *::before, *::after {
     animation: none !important;
     transition: none !important;
   }

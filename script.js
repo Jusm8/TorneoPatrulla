@@ -12,7 +12,7 @@ const TEAMS = [
   {name:"Halcones", logo:"logos/halcones.png", emoji:"🦅"}
 ];
 const POSITIONS = [24, 1, 49, 75]; // Ranuras visuales: 1.º, 2.º, 3.º, 4.º
-const HEIGHTS = ["83%", "68%", "55%", "44%"];
+const HEIGHTS = ["88%", "77%", "67%", "58%"];
 const TRANSITION_MS = 1250;
 const $ = id => document.getElementById(id);
 let movements = [], currentScores = {}, playing = false, cancelToken = 0;
@@ -38,14 +38,14 @@ function createTowers(){
   const root=$('podium');root.replaceChildren();
   for(const team of TEAMS){
     const node=document.createElement('article');node.className='team';node.dataset.team=team.name;
-    node.innerHTML=`<div class="tower"><div class="rank"></div><div class="logo"><img alt="" loading="eager"/><span class="fallback" hidden></span></div><div class="name"></div><div class="points"></div><div class="pts-label">PUNTOS</div></div>`;
+    node.innerHTML=`<div class="tower"><div class="rank"></div><div class="logo"><img alt="" loading="eager"/><span class="fallback" hidden></span></div><div class="name"></div><div class="score"><span class="points"></span><span class="pts-label">puntos</span></div><span class="delta" aria-hidden="true"></span></div>`;
     node.querySelector('.name').textContent=team.name;
     const img=node.querySelector('img');img.src=team.logo;
     img.onerror=()=>{img.hidden=true;const fb=node.querySelector('.fallback');fb.textContent=team.emoji;fb.hidden=false};
     root.append(node);
   }
 }
-function render(scores,highlight=null){
+function render(scores,highlight=null,delta=0){
   const sorted=rankTeams(scores);
   sorted.forEach((team,i)=>{
     const node=[...document.querySelectorAll('.team')].find(n=>n.dataset.team===team.name);
@@ -54,7 +54,7 @@ function render(scores,highlight=null){
     node.style.setProperty('--tower-height',HEIGHTS[i]);
     node.querySelector('.rank').textContent=(i+1)+'º';
     node.querySelector('.points').textContent=String(team.points);
-    if(highlight===team.name){node.classList.remove('changed');void node.offsetWidth;node.classList.add('changed')}
+    if(highlight===team.name){const d=node.querySelector('.delta');d.textContent=(delta>0?'+':'')+delta;d.classList.toggle('neg',delta<0);node.classList.remove('changed');void node.offsetWidth;node.classList.add('changed')}
   });
 }
 function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
@@ -73,7 +73,7 @@ async function play(){
     const m=movements[i];const previousRank=rankTeams(currentScores).findIndex(t=>t.name===m.team)+1;
     currentScores[m.team]+=m.delta;
     const newRank=rankTeams(currentScores).findIndex(t=>t.name===m.team)+1;
-    render(currentScores,m.team);
+    render(currentScores,m.team,m.delta);
     const sign=m.delta>0?'+':'';
     const change=newRank<previousRank?` · ¡sube al ${newRank}º puesto!`:newRank>previousRank?` · baja al ${newRank}º puesto`:'';
     setEvent(`${m.team}: ${sign}${m.delta} puntos${m.reason?' · '+m.reason:''}${change}`);
@@ -132,5 +132,5 @@ $('skip').addEventListener('click',skip);
 $('refresh').addEventListener('click',load);
 createTowers();render(blankScores());load();
 
-// Evitar la recarga durante la animacion.
+//Evitar la recarga durante la animacion.
 setInterval(()=>{if(!playing)load()},5*60*1000);
