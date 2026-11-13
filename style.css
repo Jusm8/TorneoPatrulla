@@ -534,7 +534,7 @@ button:disabled {
 }
 /* Concha del peregrino grabada en la tapa */
 .notebook::after {
-  content: "🐚";
+  content: "icon";
   position: absolute;
   right: 20px;
   top: -16px;
