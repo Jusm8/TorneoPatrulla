@@ -5,7 +5,7 @@
 :root {
   color-scheme: dark;
 
-  /* Paleta de colores*/
+  /* Paleta */
   --night: #0c1a26;      /* cielo */
   --dusk: #163a3a;       /* horizonte */
   --pine-far: #17382f;   /* pinos lejanos */
@@ -41,7 +41,7 @@ body {
   background: var(--night);
 }
 
-/*Escena*/
+/* ---------- Escena ---------- */
 .arena {
   position: relative;
   min-height: 100vh;
@@ -71,7 +71,7 @@ body {
   background-size: 140px 120px, 190px 160px, 230px 210px, 110px 130px;
 }
 
-/*Siluetas de pinos en dos capas para dar profundidad*/
+/* Siluetas de pinos en dos capas para dar profundidad */
 .forest {
   position: absolute;
   left: -50vw;
@@ -95,7 +95,7 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' preserveAspectRatio='none'%3E%3Cg fill='%230d241d'%3E%3Cpolygon points='30,8 44,40 38,40 53,67 45,67 61,100 -1,100 15,67 7,67 22,40 16,40'/%3E%3Cpolygon points='88,32 99,56 94,56 105,77 99,77 112,100 64,100 77,77 71,77 82,56 77,56'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/*Cabecera*/
+/* ---------- Cabecera ---------- */
 .heading {
   position: relative;
   z-index: 2;
@@ -125,7 +125,7 @@ body {
   color: var(--muted);
 }
 
-/*Escenario*/
+/* ---------- Escenario ---------- */
 .stage {
   position: relative;
   z-index: 1;
@@ -165,7 +165,7 @@ body {
   z-index: 1;
 }
 
-/*Tótem*/
+/* ---------- Tótem ---------- */
 .team {
   --tower-w: 19%;
   position: absolute;
@@ -189,7 +189,7 @@ body {
   gap: clamp(4px, 3cqh, 12px);
   padding: clamp(20px, 8cqh, 28px) 6px 10px;
   border-radius: 10px 10px 0 0;
-  /*vetas y juntas de los tablones*/
+  /* vetas y juntas de los tablones */
   background:
     repeating-linear-gradient(180deg, transparent 0 46px, #00000040 46px 48px, #ffe2b414 48px 49px),
     repeating-linear-gradient(90deg, transparent 0 9px, #00000012 9px 10px),
@@ -199,7 +199,7 @@ body {
     0 14px 24px #0009;
 }
 
-/*Cuerda atada en lo alto del tótem*/
+/* Cuerda atada en lo alto del tótem */
 .tower::before {
   content: "";
   position: absolute;
@@ -212,7 +212,7 @@ body {
   box-shadow: 0 2px 3px #0008;
 }
 
-/*Banderín con el puesto*/
+/* Banderín con el puesto */
 .rank {
   position: absolute;
   bottom: calc(100% - 2px);
@@ -247,7 +247,7 @@ body {
 .team[data-rank="4"] { --flag: var(--flag-4); z-index: 1; }
 .team[data-rank="4"] .rank { color: #fff1e4; }
 
-/*El líder recibe la luz de la hoguera*/
+/* El líder recibe la luz de la hoguera */
 .team[data-rank="1"] .tower {
   box-shadow:
     inset 0 2px 0 #ffd9a43a,
@@ -255,7 +255,7 @@ body {
     0 0 40px #ffb04a55;
 }
 
-/*Disco tallado con el escudo de la patrulla*/
+/* Disco tallado con el escudo de la patrulla */
 .logo {
   flex-shrink: 0;
   width: clamp(34px, min(72cqw, 27cqh), 100px);
@@ -290,7 +290,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-/*Cartel de puntos clavado al tótem*/
+/* Cartel de puntos clavado al tótem */
 .score {
   position: relative;
   display: flex;
@@ -322,7 +322,7 @@ body {
   color: #6b4626;
 }
 
-/*Globo +N / −N que sube al cambiar la puntuación*/
+/* Globo +N / −N que sube al cambiar la puntuación */
 .delta {
   position: absolute;
   left: 50%;
@@ -348,7 +348,7 @@ body {
 .team.changed .points { animation: pop 0.6s ease; }
 .team.changed .rank { animation: wave 0.9s ease; }
 
-/*Controles*/
+/* ---------- Controles ---------- */
 .controls {
   position: relative;
   z-index: 2;
@@ -411,7 +411,7 @@ button:disabled {
   color: var(--muted);
 }
 
-/*Animaciones*/
+/* ---------- Animaciones ---------- */
 @keyframes flicker {
   0%   { opacity: 0.75; transform: translateX(-50%) scale(1); }
   40%  { opacity: 1; }
@@ -431,12 +431,12 @@ button:disabled {
   100% { opacity: 0; transform: translate(-50%, -44px); }
 }
 
-/*Tablet*/
+/* ---------- Tablet ---------- */
 @media (max-width: 900px) {
   .stage { height: clamp(400px, 62vw, 520px); }
 }
 
-/*Móvil*/
+/* ---------- Móvil ---------- */
 @media (max-width: 600px) {
   .arena { padding-left: 6px; padding-right: 6px; }
 
@@ -485,12 +485,12 @@ button:disabled {
   .buttons #replay { flex-basis: 100%; }
 }
 
-/*Pantallas muy estrechas*/
+/* Pantallas muy estrechas */
 @media (max-width: 360px) {
   .pts-label { display: none; }
 }
 
-/*Móvil en horizontal: menos alto */
+/* Móvil en horizontal: menos alto */
 @media (max-height: 500px) and (orientation: landscape) {
   .stage { height: 82vh; }
   .heading h1 { font-size: 28px; }
@@ -502,4 +502,268 @@ button:disabled {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* =========================================================
+   El diario del peregrino · cuaderno con historial por días
+   ========================================================= */
+.diary {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 780px;
+  margin: 40px auto 10px;
+  --ink: #23315a;        /* tinta azul */
+  --ink-soft: #55607f;
+  --ink-green: #2d6a35;
+  --ink-red: #b2372b;
+  --paper: #f6ecd2;
+  --rule: #a9bfd0;
+  --margin-line: #d7726b;
+}
+
+/* Tapas de cuero */
+.notebook {
+  position: relative;
+  padding: 12px 12px 14px 0;
+  border-radius: 8px 16px 16px 8px;
+  background:
+    radial-gradient(ellipse at 30% 20%, #ffffff12, transparent 60%),
+    linear-gradient(135deg, #6b4325, #3e2412);
+  box-shadow: 0 22px 40px #000a, inset 0 0 0 2px #2a170a;
+}
+/* Concha del peregrino grabada en la tapa */
+.notebook::after {
+  content: "🐚";
+  position: absolute;
+  right: 20px;
+  top: -16px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #e9c46a;
+  border: 3px solid #7a4e22;
+  font-size: 24px;
+  box-shadow: 0 4px 10px #0008;
+}
+
+/* Espiral */
+.binding {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  bottom: 18px;
+  left: 4px;
+  width: 36px;
+  background-image: radial-gradient(ellipse 15px 6px at 50% 50%, #e4ddce 0 55%, #7e7566 56% 78%, transparent 80%);
+  background-size: 100% 28px;
+  filter: drop-shadow(1px 2px 1px #0007);
+}
+
+.paper {
+  position: relative;
+  margin-left: 22px;
+  border-radius: 4px 10px 10px 4px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 8px 0 14px -8px #0005, 4px 0 0 #e7dbbb, 7px 0 0 #d9caa3;
+  overflow: hidden;
+}
+
+.diary-head {
+  padding: 22px 22px 14px 64px;
+  border-bottom: 2px solid var(--rule);
+  background: linear-gradient(90deg, transparent 50px, var(--margin-line) 50px 52px, transparent 52px);
+}
+.diary-head h2 {
+  margin: 0;
+  font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  font-weight: 700;
+  font-size: clamp(34px, 6vw, 50px);
+  line-height: 1;
+  color: var(--ink);
+  transform: rotate(-1.5deg);
+  transform-origin: left;
+}
+.diary-summary {
+  margin: 6px 0 12px;
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-size: 22px;
+  color: var(--ink-soft);
+}
+
+/* Pestañas para ver un equipo */
+.diary-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.diary-filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 8px;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font: 800 13px/1 var(--font-body);
+}
+.diary-filter button[data-team="Todos"] { padding-left: 12px; }
+.diary-filter button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.diary-filter button:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+.diary-filter button:active:not(:disabled) { transform: none; box-shadow: none; }
+
+/* Páginas con renglones y barra de desplazamiento */
+.diary-pages {
+  max-height: min(62vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 22px 28px 64px;
+  background:
+    linear-gradient(90deg, transparent 50px, var(--margin-line) 50px 52px, transparent 52px),
+    repeating-linear-gradient(180deg, transparent 0 33px, var(--rule) 33px 34px);
+  background-attachment: local;
+  scrollbar-width: auto;
+  scrollbar-color: #8a5a32 #eadcb6;
+}
+.diary-pages::-webkit-scrollbar { width: 14px; }
+.diary-pages::-webkit-scrollbar-track { background: #eadcb6; border-left: 1px solid #d6c497; }
+.diary-pages::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #a06a3b, #7a4b25);
+  border: 3px solid #eadcb6;
+  border-radius: 10px;
+}
+.diary-pages:focus-visible { outline: 3px solid var(--ember); outline-offset: -3px; }
+
+.day { padding-top: 16px; }
+.day + .day { margin-top: 8px; border-top: 2px dashed #c9b88e; }
+.day-title {
+  margin: 0 0 4px;
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 34px;
+  color: #6b3b1c;
+}
+
+.entries { list-style: none; margin: 0; padding: 0; }
+.entry {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding: 3px 0;
+}
+.entry-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; line-height: 1.25; }
+.entry-text strong { font-weight: 900; font-size: 16px; }
+.entry-reason {
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-size: 22px;
+  color: var(--ink-soft);
+}
+.entry-pts {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.pos { color: var(--ink-green); }
+.neg { color: var(--ink-red); }
+
+.mark {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fffaf0;
+  border: 1.5px solid #8a6a48;
+  font-size: 16px;
+  line-height: 1;
+}
+.mark img { width: 100%; height: 100%; object-fit: contain; }
+.diary-filter .mark { width: 22px; height: 22px; font-size: 13px; }
+
+.day-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+  padding-bottom: 8px;
+}
+.day-total-label {
+  margin-right: auto;
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-weight: 700;
+  font-size: 22px;
+  color: #6b3b1c;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 2px 3px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  background: #fffaf0aa;
+  transform: rotate(-2deg);
+}
+.chip:nth-child(odd) { transform: rotate(1.5deg); }
+.chip .mark { width: 22px; height: 22px; font-size: 13px; }
+
+.diary-empty, .diary-note {
+  margin: 18px 0 0;
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--ink-soft);
+}
+.diary-note {
+  padding: 4px 12px;
+  background: #fff3a8;
+  color: #5b4a12;
+  box-shadow: 2px 3px 6px #0002;
+  transform: rotate(-1deg);
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+@media (max-width: 600px) {
+  .diary { margin-top: 30px; }
+  .notebook { padding: 8px 8px 10px 0; }
+  .binding { left: 2px; width: 24px; background-size: 100% 24px;
+    background-image: radial-gradient(ellipse 11px 5px at 50% 50%, #e4ddce 0 55%, #7e7566 56% 78%, transparent 80%); }
+  .paper { margin-left: 14px; }
+  .diary-head { padding: 18px 14px 12px 40px;
+    background: linear-gradient(90deg, transparent 30px, var(--margin-line) 30px 32px, transparent 32px); }
+  .diary-pages {
+    max-height: 65svh;
+    padding: 4px 12px 24px 40px;
+    background:
+      linear-gradient(90deg, transparent 30px, var(--margin-line) 30px 32px, transparent 32px),
+      repeating-linear-gradient(180deg, transparent 0 33px, var(--rule) 33px 34px);
+    background-attachment: local;
+  }
+  .diary-filter button { font-size: 12px; padding: 5px 10px 5px 6px; }
+  .day-title { font-size: 26px; }
+  .entry { grid-template-columns: 26px 1fr auto; gap: 8px; }
+  .entry .mark { width: 26px; height: 26px; }
+  .entry-text strong { font-size: 15px; }
+  .entry-reason { font-size: 20px; }
+  .entry-pts { font-size: 21px; }
 }
