@@ -58,6 +58,16 @@ body {
     linear-gradient(180deg, var(--night) 0%, #0f2430 40%, var(--dusk) 62%, #1d1710 72%, #160f09 100%);
 }
 
+/* Marca de agua: logo scout semitransparente fijo en el fondo */
+.watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("img/LogoScout.png") center 55% / min(70vw, 560px) no-repeat;
+  opacity: 0.07;
+}
+
 .sky {
   position: absolute;
   inset: 0 0 35% 0;
@@ -532,21 +542,18 @@ button:disabled {
     linear-gradient(135deg, #6b4325, #3e2412);
   box-shadow: 0 22px 40px #000a, inset 0 0 0 2px #2a170a;
 }
-/* Concha del peregrino grabada en la tapa */
+/* Logo scout en la tapa del cuaderno */
 .notebook::after {
-  content: "icon";
+  content: "";
   position: absolute;
   right: 20px;
-  top: -16px;
+  top: -22px;
   z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: #e9c46a;
+  background: #f6ecd2 url("img/LogoScout.png") center / 78% no-repeat;
   border: 3px solid #7a4e22;
-  font-size: 24px;
   box-shadow: 0 4px 10px #0008;
 }
 
@@ -621,6 +628,38 @@ button:disabled {
 }
 .diary-filter button:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
 .diary-filter button:active:not(:disabled) { transform: none; box-shadow: none; }
+
+/* Selector de día */
+.day-pick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 12px;
+}
+.day-pick[hidden] { display: none; }
+.day-pick span {
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-weight: 700;
+  font-size: 24px;
+  color: #6b3b1c;
+}
+.day-pick select {
+  flex: 1 1 220px;
+  max-width: 340px;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 7px 38px 7px 12px;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 8px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2323315a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px,
+    #fffaf0;
+  color: var(--ink);
+  font: 800 15px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.day-pick select:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
 
 /* Páginas con renglones y barra de desplazamiento */
 .diary-pages {
@@ -766,4 +805,8 @@ button:disabled {
   .entry-text strong { font-size: 15px; }
   .entry-reason { font-size: 20px; }
   .entry-pts { font-size: 21px; }
+}
+@media (max-width: 600px) {
+  .notebook::after { width: 48px; height: 48px; top: -18px; right: 14px; }
+  .watermark { background-size: 85vw; }
 }

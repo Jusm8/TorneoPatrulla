@@ -17,7 +17,7 @@ const TRANSITION_MS = 1250;
 const $ = id => document.getElementById(id);
 let movements = [], currentScores = {}, playing = false, cancelToken = 0;
 let lastPublishedScores = null;
-let diaryFilter = 'Todos', hasDates = false;
+let diaryFilter = 'Todos', diaryDay = 'todos', hasDates = false;
 
 function parseCSV(text) {
   const rows=[]; let row=[],field="",quoted=false;
@@ -145,6 +145,11 @@ function parseDay(raw){
   let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/),d=null;
   if(m){let y=+m[3];if(y<100)y+=2000;d=new Date(y,+m[2]-1,+m[1])}
   else if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))d=new Date(+m[1],+m[2]-1,+m[3]);
+  else if(/^\d{4,6}([.,]\d+)?$/.test(s)){
+    //Número de serie de Sheets: días desde el 30/12/1899 (46333 = 7/11/2026)
+    const u=new Date(Date.UTC(1899,11,30)+Math.floor(Number(s.replace(',','.')))*86400000);
+    d=new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate());
+  }
   if(d&&!isNaN(d)){
     const opts={weekday:'long',day:'numeric',month:'long'};if(d.getFullYear()!==new Date().getFullYear())opts.year='numeric';
     const label=d.toLocaleDateString('es-ES',opts);
@@ -161,14 +166,26 @@ function createDiaryFilter(){
     b.addEventListener('click',()=>{diaryFilter=name;renderDiary();$('diary-pages').scrollTop=0});
     box.append(b);
   }
+  $('diary-day').addEventListener('change',e=>{diaryDay=e.target.value;renderDiary();$('diary-pages').scrollTop=0});
 }
+function byRecent(a,b){return a.time!==null&&b.time!==null?b.time-a.time:b.firstId-a.firstId}
 function renderDiary(){
   for(const b of $('diary-filter').children)b.setAttribute('aria-pressed',String(b.dataset.team===diaryFilter));
   const pages=$('diary-pages');pages.replaceChildren();
-  const list=diaryFilter==='Todos'?movements:movements.filter(m=>m.team===diaryFilter);
+  //Selector de día: todos los días con anotaciones, el más reciente primero
+  const allDays=new Map();
+  for(const m of movements){const d=parseDay(m.day);if(!allDays.has(d.key))allDays.set(d.key,{...d,firstId:m.id})}
+  const dayList=[...allDays.values()].sort(byRecent);
+  if(!allDays.has(diaryDay))diaryDay='todos';
+  const sel=$('diary-day');sel.replaceChildren(new Option('Todos los días','todos'));
+  for(const d of dayList)sel.append(new Option(d.label,d.key));
+  sel.value=diaryDay;$('diary-day-wrap').hidden=dayList.length<2;
+  const byTeam=diaryFilter==='Todos'?movements:movements.filter(m=>m.team===diaryFilter);
+  const list=diaryDay==='todos'?byTeam:byTeam.filter(m=>parseDay(m.day).key===diaryDay);
   const summary=$('diary-summary');
-  if(diaryFilter==='Todos')summary.textContent=`${movements.length} anotaciones en el diario`;
-  else{const total=list.reduce((a,m)=>a+m.delta,0);summary.textContent=`${diaryFilter} lleva ${total} ${Math.abs(total)===1?'punto':'puntos'} en total`}
+  const dayText=diaryDay==='todos'?'':` el ${allDays.get(diaryDay).label.toLocaleLowerCase('es')}`;
+  if(diaryFilter==='Todos')summary.textContent=`${list.length} ${list.length===1?'anotación':'anotaciones'}${dayText||' en el diario'}`;
+  else{const total=list.reduce((a,m)=>a+m.delta,0);summary.textContent=`${diaryFilter} ${diaryDay==='todos'?'lleva':'sumó'} ${total} ${Math.abs(total)===1?'punto':'puntos'}${dayText||' en total'}`}
   if(!hasDates&&movements.length){
     const note=document.createElement('p');note.className='diary-note';
     note.textContent='Añade una columna «Fecha» en Historial Web para separar las anotaciones por días.';
@@ -176,7 +193,7 @@ function renderDiary(){
   }
   if(!list.length){
     const p=document.createElement('p');p.className='diary-empty';
-    p.textContent=diaryFilter==='Todos'?'Todavía no hay nada escrito en el diario.':`${diaryFilter} aún no tiene anotaciones.`;
+    p.textContent=diaryDay!=='todos'?(diaryFilter==='Todos'?'Ese día no hay anotaciones.':`${diaryFilter} no tiene anotaciones ese día.`):diaryFilter==='Todos'?'Todavía no hay nada escrito en el diario.':`${diaryFilter} aún no tiene anotaciones.`;
     pages.append(p);return;
   }
   //Agrupar por día manteniendo el orden de los ID
@@ -187,7 +204,7 @@ function renderDiary(){
     groups.get(day.key).items.push(m);
   }
   //Los días más recientes primero
-  const ordered=[...groups.values()].sort((a,b)=>a.time!==null&&b.time!==null?b.time-a.time:b.firstId-a.firstId);
+  const ordered=[...groups.values()].sort(byRecent);
   for(const g of ordered){
     const sec=document.createElement('section');sec.className='day';
     const h=document.createElement('h3');h.className='day-title';h.textContent=g.label;sec.append(h);
