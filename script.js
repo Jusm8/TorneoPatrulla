@@ -62,23 +62,39 @@ function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function setEvent(text){$('event').textContent=text}
 function setStatus(text){$('status').textContent=text}
 function stopPlayback(){cancelToken++;playing=false}
+//Semanas que se animan: las últimas con cambios de puntos (las semanas sin cambios no cuentan)
+const WEEKS_TO_ANIMATE = 2;
+function weekStart(time){const d=new Date(time);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()} //lunes
+function splitForAnimation(){
+  //Cada movimiento recibe su semana; si no tiene fecha, hereda la del movimiento anterior
+  let lastWeek=null;
+  const weeks=movements.map(m=>{const t=parseDay(m.day).time;if(t!==null)lastWeek=weekStart(t);return lastWeek});
+  const withChanges=[...new Set(weeks.filter(w=>w!==null))].sort((a,b)=>a-b);
+  if(!withChanges.length)return {base:[],animated:movements,from:null}; //sin fechas: se anima todo
+  const from=withChanges.slice(-WEEKS_TO_ANIMATE)[0];
+  const base=[],animated=[];
+  movements.forEach((m,i)=>(weeks[i]!==null&&weeks[i]>=from?animated:base).push(m));
+  return {base,animated,from};
+}
 async function play(){
   stopPlayback();const token=cancelToken;playing=true;
   $('replay').disabled=true;
-  currentScores=blankScores();render(currentScores);
-  setStatus(`Presentación: 0 de ${movements.length} movimientos`);
-  setEvent('Todos los equipos comienzan con 0 puntos');
-  await sleep(1100);
-  for(let i=0;i<movements.length;i++){
+  const {base,animated,from}=splitForAnimation();
+  currentScores=blankScores();for(const m of base)currentScores[m.team]+=m.delta;render(currentScores);
+  setStatus(`Presentación: 0 de ${animated.length} movimientos`);
+  setEvent(base.length?`Puntos acumulados antes del ${new Date(from).toLocaleDateString('es-ES',{day:'numeric',month:'long'})} · ahora, los cambios de las últimas semanas`:'Todos los equipos comienzan con 0 puntos');
+  await sleep(base.length?2200:1100);
+  const movements_=animated;
+  for(let i=0;i<movements_.length;i++){
     if(token!==cancelToken)return;
-    const m=movements[i];const previousRank=rankTeams(currentScores).findIndex(t=>t.name===m.team)+1;
+    const m=movements_[i];const previousRank=rankTeams(currentScores).findIndex(t=>t.name===m.team)+1;
     currentScores[m.team]+=m.delta;
     const newRank=rankTeams(currentScores).findIndex(t=>t.name===m.team)+1;
     render(currentScores,m.team,m.delta);
     const sign=m.delta>0?'+':'';
     const change=newRank<previousRank?` · ¡sube al ${newRank}º puesto!`:newRank>previousRank?` · baja al ${newRank}º puesto`:'';
     setEvent(`${m.team}: ${sign}${m.delta} puntos${m.reason?' · '+m.reason:''}${change}`);
-    setStatus(`Presentación: ${i+1} de ${movements.length} movimientos`);
+    setStatus(`Presentación: ${i+1} de ${movements_.length} movimientos`);
     await sleep(STEP_PAUSE+TRANSITION_MS);
   }
   if(token!==cancelToken)return;
