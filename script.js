@@ -17,6 +17,7 @@ const TRANSITION_MS = 1250;
 const $ = id => document.getElementById(id);
 let movements = [], currentScores = {}, playing = false, cancelToken = 0;
 let lastPublishedScores = null;
+let diaryFilter = 'Todos', diaryDay = 'todos', hasDates = false;
 
 function parseCSV(text) {
   const rows=[]; let row=[],field="",quoted=false;
@@ -97,8 +98,9 @@ function parseHistory(rows){
   const headers=rows[0].map(s=>s.trim().toLowerCase());
   const index=name=>headers.indexOf(name);
   const id=index('id'), team=index('equipo'), points=index('puntos'), reason=index('motivo');
+  const dateCol=['fecha','día','dia'].map(index).find(i=>i>=0)??-1;hasDates=dateCol>=0;
   if(id<0||team<0||points<0)throw Error('Historial Web necesita columnas ID, Equipo y Puntos');
-  const output=rows.slice(1).filter(r=>r.some(c=>c.trim())).map((r,i)=>({id:numberOf(r[id]),team:normalizeName(r[team]),delta:numberOf(r[points]),reason:reason>=0?String(r[reason]??'').trim():'' ,line:i+2}));
+  const output=rows.slice(1).filter(r=>r.some(c=>c.trim())).map((r,i)=>({id:numberOf(r[id]),team:normalizeName(r[team]),delta:numberOf(r[points]),reason:reason>=0?String(r[reason]??'').trim():'' ,day:dateCol>=0?String(r[dateCol]??'').trim():'',line:i+2}));
   for(const m of output)if(!Number.isFinite(m.id)||!m.team||!Number.isFinite(m.delta))throw Error(`Movimiento inválido en la fila ${m.line} de Historial Web`);
   output.sort((a,b)=>a.id-b.id);
   if(new Set(output.map(m=>m.id)).size!==output.length)throw Error('Hay ID duplicados en Historial Web');
@@ -113,24 +115,124 @@ async function load(){
   stopPlayback();$('replay').disabled=true;setStatus('Cargando datos de Google Sheets…');
   const configured=HISTORIAL_URL.startsWith('https://');
   if(!configured){
-    movements=[{id:1,team:'Mapache',delta:3,reason:'Victoria'},{id:2,team:'Cobra',delta:1,reason:'Prueba'},{id:3,team:'Halcones',delta:-2,reason:'Penalización'},{id:4,team:'Hurones',delta:4,reason:'Victoria'},{id:5,team:'Cobra',delta:7,reason:'Victoria'}];
+    movements=[{id:1,team:'Mapache',delta:3,reason:'Victoria',day:'10/11/2026'},{id:2,team:'Cobra',delta:1,reason:'Prueba',day:'10/11/2026'},{id:3,team:'Halcones',delta:-2,reason:'Penalización',day:'11/11/2026'},{id:4,team:'Hurones',delta:4,reason:'Victoria',day:'11/11/2026'},{id:5,team:'Cobra',delta:7,reason:'Victoria',day:'12/11/2026'}];hasDates=true;renderDiary();
     lastPublishedScores=null;setStatus('Modo demostración · pega tus enlaces CSV en script.js');
     await play();return;
   }
   try{
     const history=await fetchCSV(HISTORIAL_URL);
     movements=parseHistory(history);
+    renderDiary();
     lastPublishedScores=null;
     if(CSV_URL.startsWith('https://')){
       try{lastPublishedScores=parsePublished(await fetchCSV(CSV_URL))}catch(error){console.warn('No se pudo contrastar la clasificación:',error)}
     }
     await play();
-  }catch(error){$('replay').disabled=false;setStatus('No se pudo cargar el historial: '+error.message);setEvent('Revisa el enlace CSV y los encabezados de Historial Web');console.error(error)}
+  }catch(error){$('replay').disabled=false;if(!movements.length)$('diary-pages').innerHTML='<p class="diary-empty">No se pudo leer el diario. Pulsa «Actualizar datos» para intentarlo otra vez.</p>';setStatus('No se pudo cargar el historial: '+error.message);setEvent('Revisa el enlace CSV y los encabezados de Historial Web');console.error(error)}
+}
+/*Diario del peregrino*/
+function teamMark(name){
+  const team=TEAMS.find(t=>t.name===name);
+  const span=document.createElement('span');span.className='mark';
+  const img=document.createElement('img');img.alt='';img.src=team.logo;
+  img.onerror=()=>{img.remove();span.textContent=team.emoji};
+  span.append(img);return span;
+}
+function signed(n){return (n>0?'+':n<0?'−':'')+Math.abs(n)}
+function parseDay(raw){
+  const s=String(raw??'').trim();
+  if(!s)return {key:'sin-fecha',label:'Sin fecha',time:null};
+  let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/),d=null;
+  if(m){let y=+m[3];if(y<100)y+=2000;d=new Date(y,+m[2]-1,+m[1])}
+  else if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))d=new Date(+m[1],+m[2]-1,+m[3]);
+  else if(/^\d{4,6}([.,]\d+)?$/.test(s)){
+    //Número de serie de Sheets: días desde el 30/12/1899 (46333 = 7/11/2026)
+    const u=new Date(Date.UTC(1899,11,30)+Math.floor(Number(s.replace(',','.')))*86400000);
+    d=new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate());
+  }
+  if(d&&!isNaN(d)){
+    const opts={weekday:'long',day:'numeric',month:'long'};if(d.getFullYear()!==new Date().getFullYear())opts.year='numeric';
+    const label=d.toLocaleDateString('es-ES',opts);
+    return {key:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,label:label[0].toUpperCase()+label.slice(1),time:d.getTime()};
+  }
+  return {key:'txt:'+s.toLocaleLowerCase('es'),label:s,time:null};
+}
+function createDiaryFilter(){
+  const box=$('diary-filter');box.replaceChildren();
+  for(const name of ['Todos',...TEAMS.map(t=>t.name)]){
+    const b=document.createElement('button');b.type='button';b.dataset.team=name;
+    if(name!=='Todos')b.append(teamMark(name));
+    b.append(document.createTextNode(name));
+    b.addEventListener('click',()=>{diaryFilter=name;renderDiary();$('diary-pages').scrollTop=0});
+    box.append(b);
+  }
+  $('diary-day').addEventListener('change',e=>{diaryDay=e.target.value;renderDiary();$('diary-pages').scrollTop=0});
+}
+function byRecent(a,b){return a.time!==null&&b.time!==null?b.time-a.time:b.firstId-a.firstId}
+function renderDiary(){
+  for(const b of $('diary-filter').children)b.setAttribute('aria-pressed',String(b.dataset.team===diaryFilter));
+  const pages=$('diary-pages');pages.replaceChildren();
+  //Selector de día: todos los días con anotaciones, el más reciente primero
+  const allDays=new Map();
+  for(const m of movements){const d=parseDay(m.day);if(!allDays.has(d.key))allDays.set(d.key,{...d,firstId:m.id})}
+  const dayList=[...allDays.values()].sort(byRecent);
+  if(!allDays.has(diaryDay))diaryDay='todos';
+  const sel=$('diary-day');sel.replaceChildren(new Option('Todos los días','todos'));
+  for(const d of dayList)sel.append(new Option(d.label,d.key));
+  sel.value=diaryDay;$('diary-day-wrap').hidden=dayList.length<2;
+  const byTeam=diaryFilter==='Todos'?movements:movements.filter(m=>m.team===diaryFilter);
+  const list=diaryDay==='todos'?byTeam:byTeam.filter(m=>parseDay(m.day).key===diaryDay);
+  const summary=$('diary-summary');
+  const dayText=diaryDay==='todos'?'':` el ${allDays.get(diaryDay).label.toLocaleLowerCase('es')}`;
+  if(diaryFilter==='Todos')summary.textContent=`${list.length} ${list.length===1?'anotación':'anotaciones'}${dayText||' en el diario'}`;
+  else{const total=list.reduce((a,m)=>a+m.delta,0);summary.textContent=`${diaryFilter} ${diaryDay==='todos'?'lleva':'sumó'} ${total} ${Math.abs(total)===1?'punto':'puntos'}${dayText||' en total'}`}
+  if(!hasDates&&movements.length){
+    const note=document.createElement('p');note.className='diary-note';
+    note.textContent='Añade una columna «Fecha» en Historial Web para separar las anotaciones por días.';
+    pages.append(note);
+  }
+  if(!list.length){
+    const p=document.createElement('p');p.className='diary-empty';
+    p.textContent=diaryDay!=='todos'?(diaryFilter==='Todos'?'Ese día no hay anotaciones.':`${diaryFilter} no tiene anotaciones ese día.`):diaryFilter==='Todos'?'Todavía no hay nada escrito en el diario.':`${diaryFilter} aún no tiene anotaciones.`;
+    pages.append(p);return;
+  }
+  //Agrupar por día manteniendo el orden de los ID
+  const groups=new Map();
+  for(const m of list){
+    const day=parseDay(m.day);
+    if(!groups.has(day.key))groups.set(day.key,{...day,firstId:m.id,items:[]});
+    groups.get(day.key).items.push(m);
+  }
+  //Los días más recientes primero
+  const ordered=[...groups.values()].sort(byRecent);
+  for(const g of ordered){
+    const sec=document.createElement('section');sec.className='day';
+    const h=document.createElement('h3');h.className='day-title';h.textContent=g.label;sec.append(h);
+    const ul=document.createElement('ul');ul.className='entries';
+    for(const m of g.items){
+      const li=document.createElement('li');li.className='entry';
+      const text=document.createElement('div');text.className='entry-text';
+      const strong=document.createElement('strong');strong.textContent=m.team;text.append(strong);
+      if(m.reason){const r=document.createElement('span');r.className='entry-reason';r.textContent=m.reason;text.append(r)}
+      const pts=document.createElement('span');pts.className='entry-pts '+(m.delta<0?'neg':'pos');pts.textContent=signed(m.delta);
+      li.append(teamMark(m.team),text,pts);ul.append(li);
+    }
+    sec.append(ul);
+    //Total del día por equipo
+    const totals=TEAMS.map(t=>[t.name,g.items.filter(m=>m.team===t.name).reduce((a,m)=>a+m.delta,0),g.items.some(m=>m.team===t.name)]).filter(t=>t[2]);
+    const foot=document.createElement('div');foot.className='day-total';
+    const lbl=document.createElement('span');lbl.className='day-total-label';lbl.textContent='Total del día';foot.append(lbl);
+    for(const [name,total] of totals){
+      const chip=document.createElement('span');chip.className='chip '+(total<0?'neg':'pos');chip.title=name;
+      chip.append(teamMark(name),document.createTextNode(signed(total)));foot.append(chip);
+    }
+    sec.append(foot);pages.append(sec);
+  }
 }
 $('replay').addEventListener('click',play);
 $('skip').addEventListener('click',skip);
 $('refresh').addEventListener('click',load);
-createTowers();render(blankScores());load();
+createTowers();createDiaryFilter();render(blankScores());load();
 
 //Evitar la recarga durante la animacion.
 setInterval(()=>{if(!playing)load()},5*60*1000);

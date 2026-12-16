@@ -15,6 +15,7 @@
   <main class="arena">
     <!--Cielo nocturno y bosque de fondo-->
     <div class="sky" aria-hidden="true"></div>
+    <div class="watermark" aria-hidden="true"></div>
 
     <!--Introducción a la clasificación del torneo-->
     <header class="heading">
@@ -43,6 +44,27 @@
       <p class="hint">Los movimientos se reproducen por orden. Los datos publicados pueden tardar unos minutos en actualizarse.
         <br />No me seáis impacientes, que os conozco.
       </p>
+    </section>
+
+    <!--Diario del peregrino como el historial de puntos-->
+    <section class="diary" aria-labelledby="diary-title">
+      <div class="notebook">
+        <div class="binding" aria-hidden="true"></div>
+        <div class="paper">
+          <header class="diary-head">
+            <h2 id="diary-title">El diario del peregrino</h2>
+            <p id="diary-summary" class="diary-summary"></p>
+            <div id="diary-filter" class="diary-filter" role="group" aria-label="Ver los puntos de"></div>
+            <label id="diary-day-wrap" class="day-pick" hidden>
+              <span>Ir al día:</span>
+              <select id="diary-day"></select>
+            </label>
+          </header>
+          <div id="diary-pages" class="diary-pages" tabindex="0" aria-label="Historial de puntos por día">
+            <p class="diary-empty">Cargando el diario…</p>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 </body>
