@@ -812,3 +812,16 @@ button:disabled {
   .notebook::after { width: 48px; height: 48px; top: -18px; right: 14px; }
   .watermark { background-size: 85vw; }
 }
+/* ===== Ajustes para móvil ===== */
+@media (max-width: 600px) {
+  /* Torres algo más estrechas y con más hueco entre ellas */
+  .team { --tower-w: 23%; }
+  .team[data-rank="2"] { left: 0; }
+  .team[data-rank="1"] { left: 25.6%; }
+  .team[data-rank="3"] { left: 51.3%; }
+  .team[data-rank="4"] { left: 77%; }
+
+  /* Que el título del diario no pase por debajo del logo */
+  .diary-head h2 { padding-right: 56px; }
+  .diary-summary { padding-right: 40px; }
+}
